@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>加入共讀房間 | 頁間 CoTime Book</title>
+  <!--
+    The invitation link of CoTime Book (頁間): /cotime/join/<room code>
+    (vercel.json rewrites it here). The room code is all the link carries:
+    no book, no user. App side: dwvwdv/cotime_book, lib/services/room_invite.dart
+    and GH-111. Keep the scheme, package and code characters in step with it.
+  -->
+  <style>
+    :root { --ink: #1a1a1a; --paper: #fbfaf7; --muted: #5c5c5c; --rule: #1a1a1a; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #ecebe6; --paper: #141414; --muted: #a8a8a3; --rule: #ecebe6; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: var(--paper); color: var(--ink);
+      font-family: "Noto Serif TC", "Source Han Serif TC", Georgia, serif; line-height: 1.6;
+    }
+    main { width: 100%; max-width: 420px; padding: 32px 24px; text-align: center; }
+    .seal { font-size: 15px; letter-spacing: .3em; color: var(--muted); margin: 0 0 8px; }
+    h1 { font-size: 26px; margin: 0 0 24px; }
+    .code { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
+    .code span {
+      width: 44px; height: 56px; display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid var(--rule); border-radius: 4px; font-size: 30px; font-weight: 700;
+    }
+    .hint { color: var(--muted); font-size: 15px; margin: 8px 0 28px; }
+    a.button {
+      display: block; padding: 14px 16px; margin: 0 0 12px; border: 1.5px solid var(--rule);
+      border-radius: 4px; color: var(--ink); text-decoration: none; font-size: 17px; font-weight: 700;
+    }
+    a.button.primary { background: var(--ink); color: var(--paper); }
+    .steps { text-align: left; font-size: 15px; color: var(--muted); border-top: 1.5px solid var(--rule); padding-top: 16px; margin-top: 24px; }
+    .steps ol { padding-left: 20px; margin: 8px 0 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="seal" data-text="seal">頁間 · CoTime Book</p>
+    <h1 data-text="title">一起讀這本書</h1>
+
+    <section id="valid" hidden>
+      <div class="code" id="code" aria-label=""></div>
+      <p class="hint" data-text="hint">朋友邀請你加入這個共讀房間。</p>
+      <a class="button primary" id="open" href="#" hidden data-text="open">用頁間開啟</a>
+      <a class="button" id="store" href="#" data-text="store">到 Google Play 下載頁間</a>
+      <div class="steps">
+        <span data-text="stepsTitle">如果按了沒有反應：</span>
+        <ol>
+          <li data-text="step1">安裝並打開頁間。</li>
+          <li data-text="step2">在首頁按「加入房間」，輸入上面的房號。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="invalid" hidden>
+      <p class="hint" data-text="invalid">這個邀請連結不完整。請向朋友要房號，在頁間首頁按「加入房間」輸入。</p>
+      <a class="button" id="store-invalid" href="#" data-text="store">到 Google Play 下載頁間</a>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var PACKAGE = 'com.lazyrhythm.cotime_book';
+      var SCHEME = 'cotimebook';
+      // AppConstants.roomCodeChars: no I, O, 0 or 1, which read alike.
+      var CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
+
+      var english = !(navigator.languages || [navigator.language || ''])
+        .some(function (lang) { return /^zh\b/i.test(lang); });
+      var en = {
+        seal: 'CoTime Book · 頁間',
+        title: 'Read this book together',
+        hint: 'A friend invited you to read along in this room.',
+        open: 'Open in CoTime Book',
+        store: 'Get CoTime Book on Google Play',
+        stepsTitle: 'If nothing happens:',
+        step1: 'Install and open CoTime Book.',
+        step2: 'On Home, tap “Join Room” and enter the code above.',
+        invalid: 'This invitation link is incomplete. Ask your friend for the room code and enter it under “Join Room” in CoTime Book.'
+      };
+      if (english) {
+        document.documentElement.lang = 'en';
+        document.title = 'Join a reading room | CoTime Book';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-text]'), function (el) {
+          var text = en[el.getAttribute('data-text')];
+          if (text) el.textContent = text;
+        });
+      }
+
+      var segments = location.pathname.split('/').filter(Boolean);
+      var code = (segments[segments.length - 1] || '').toUpperCase();
+      var valid = segments.length === 3 && segments[0] === 'cotime' && segments[1] === 'join' && CODE.test(code);
+
+      // Google Play hands `referrer` to the app on its first launch, so a
+      // friend who installs from here starts with the room filled in.
+      var store = 'https://play.google.com/store/apps/details?id=' + PACKAGE +
+        (valid ? '&referrer=' + encodeURIComponent('room=' + code) : '');
+      document.getElementById('store').href = store;
+      document.getElementById('store-invalid').href = store;
+
+      if (!valid) {
+        document.getElementById('invalid').hidden = false;
+        return;
+      }
+      document.getElementById('valid').hidden = false;
+      var box = document.getElementById('code');
+      box.setAttribute('aria-label', code.split('').join(' '));
+      code.split('').forEach(function (ch) {
+        var cell = document.createElement('span');
+        cell.textContent = ch;
+        box.appendChild(cell);
+      });
+
+      // Android only: Chrome opens the app, or the store when it is missing.
+      if (/Android/i.test(navigator.userAgent)) {
+        var open = document.getElementById('open');
+        open.href = 'intent://join/' + code + '#Intent;scheme=' + SCHEME +
+          ';package=' + PACKAGE +
+          ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+        open.hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

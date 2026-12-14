@@ -29,7 +29,8 @@
               "src/favicon.ico",
               "src/assets",
               "src/robots.txt",
-              "src/app-ads.txt"
+              "src/app-ads.txt",
+              { "glob": "join.html", "input": "src/cotime", "output": "cotime" }
             ],
             "styles": [
               "src/styles.scss"
