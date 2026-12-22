@@ -28,6 +28,10 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
     },
     {
+      "source": "/cotime/join/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/sitemap-articles.xml",
       "headers": [
         { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
@@ -50,6 +54,7 @@
     { "source": "/en/articles/manage/:path*", "destination": "/csr.html" },
     { "source": "/en/articles/:slug", "destination": "/csr.html" },
     { "source": "/en/products/:slug", "destination": "/en/products/:slug/index.html" },
+    { "source": "/cotime/join/:code", "destination": "/cotime/join.html" },
     { "source": "/sitemap-articles.xml", "destination": "https://pwrwclutauqxbqsqfkjj.supabase.co/functions/v1/sitemap-articles" }
   ]
 }
